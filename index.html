@@ -184,24 +184,40 @@ Kit.voxel({
   palette: { w: '#c98f52', d: '#a06a36', l: '#e0b077', s: '#f3dfb8' },
   mm: 2, spin: true, yaw: 0.5, pitch: 0.5,
   build(m) {
-    // foot disc
-    m.cylinder(0, 0, 0, 9, 3, 'd');
-    // stalk
-    m.cylinder(0, 3, 0, 5, 14, 'w');
+    // round foot with a rim
+    m.cylinder(0, 0, 0, 14, 3, 'd');
+    m.cylinder(0, 3, 0, 12, 1, 'w');
+    // stalk, flaring at the neck
+    m.cylinder(0, 4, 0, 5, 12, 'w');
+    m.cylinder(0, 14, 0, 7, 3, 'w');
     // cap: fat dome with flat underside
-    m.ellipsoid(0, 17, 0, 20, 20, 20, 'w');
+    m.ellipsoid(0, 17, 0, 19, 18, 19, 'w');
     m.carve.box(-25, 0, -25, 50, 17, 50);
-    // re-add stalk and foot where carve cut
-    m.cylinder(0, 3, 0, 5, 14, 'w');
-    m.cylinder(0, 0, 0, 9, 3, 'd');
-    // lighter top
-    m.paint((x, y, z, c) => (y > 30 && c === 'w') ? 'l' : (y === 17 && c === 'w' && (x*x+z*z) > 30 ? 'd' : null));
-    // spots
-    m.sphere(0, 37, 0, 2, 's');
-    m.sphere(9, 32, 5, 2, 's');
-    m.sphere(-8, 32, 7, 2, 's');
-    m.sphere(-3, 31, -11, 2, 's');
-    m.sphere(12, 27, -5, 2, 's');
+    // re-add stalk and foot
+    m.cylinder(0, 4, 0, 5, 12, 'w');
+    m.cylinder(0, 14, 0, 7, 3, 'w');
+    m.cylinder(0, 0, 0, 14, 3, 'd');
+    m.cylinder(0, 3, 0, 12, 1, 'w');
+    // shading
+    m.paint((x, y, z, c) => {
+      if (c === 'w' && y > 29) return 'l';
+      if (c === 'w' && y === 17 && (x*x+z*z) > 49) return 'd';
+      return null;
+    });
+    // spots: flat discs lying on the dome surface
+    const spot = (sx, sz) => {
+      const r2 = sx*sx + sz*sz;
+      const h = 18 * Math.sqrt(Math.max(0, 1 - r2/361));
+      const cy = Math.round(17 + h);
+      for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+        if (dx*dx + dz*dz > 5) continue;
+        const x = sx+dx, z = sz+dz;
+        const hh = 18 * Math.sqrt(Math.max(0, 1 - (x*x+z*z)/361));
+        const y = Math.round(17 + hh);
+        for (let k = -1; k <= 0; k++) if (m.has(x, y+k, z)) m.set(x, y+k, z, 's');
+      }
+    };
+    spot(0, 0); spot(9, 6); spot(-9, 5); spot(-4, -11); spot(11, -7); spot(0, 12);
   }
 });
 </script>
